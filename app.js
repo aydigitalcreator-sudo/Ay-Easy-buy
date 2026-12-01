@@ -1,10 +1,22 @@
-// 👇 PASTE YOUR VERCEL URL HERE (No trailing slash at the end)
-const API_URL = " ay-easy-buy.vercel.app
+// 👇 ERROR CATCHER: This will alert us if the code breaks
+window.onerror = function(msg, url, line) {
+    alert("⚠️ CODE ERROR: " + msg + "\nLine: " + line);
+    return false;
+};
+
+// 👇 YOUR EXACT URL
+const API_URL = "https://ay-easy-buy.vercel.app"; 
 
 let currentNetwork = "MTN";
-let currentUser = JSON.parse(localStorage.getItem('ayUser')) || null;
 
-// --- APP INITIALIZATION ---
+// Safely load user (prevents crashes if saved data is corrupted)
+let currentUser = null;
+try {
+    currentUser = JSON.parse(localStorage.getItem('ayUser'));
+} catch (e) {
+    localStorage.removeItem('ayUser');
+}
+
 function initApp() {
     if (currentUser) {
         document.getElementById('loginScreen').classList.add('hidden');
@@ -12,7 +24,7 @@ function initApp() {
         document.getElementById('greeting').innerText = `Welcome, ${currentUser.name}`;
         document.getElementById('profileName').innerText = currentUser.name;
         document.getElementById('profilePhone').innerText = currentUser.phone;
-        fetchBalance(); // Get real balance from Vercel
+        fetchBalance(); 
     } else {
         document.getElementById('loginScreen').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('hidden');
@@ -24,11 +36,16 @@ function initApp() {
 function loginUser() {
     let name = document.getElementById('loginName').value;
     let phone = document.getElementById('loginPhone').value;
-    if(name.length < 2 || phone.length < 11) { alert("Please enter a valid name and 11-digit phone number"); return; }
+    
+    if(name.length < 2 || phone.length < 11) { 
+        alert("❌ Please enter a valid name and 11-digit phone number"); 
+        return; 
+    }
     
     currentUser = { name: name, phone: phone };
     localStorage.setItem('ayUser', JSON.stringify(currentUser));
-    initApp();
+    
+    initApp(); // Switch to the app screen
 }
 
 function logoutUser() {
@@ -37,7 +54,6 @@ function logoutUser() {
     location.reload();
 }
 
-// --- NAVIGATION ---
 function showTab(id, btn) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
@@ -52,14 +68,11 @@ function showTab(id, btn) {
 function switchView(viewId, btn) {
     document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
     document.getElementById('view-' + viewId).classList.remove('hidden');
-    
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-
     if(viewId === 'history') loadHistory();
 }
 
-// --- REAL API CONNECTION ---
 async function fetchBalance() {
     try {
         let res = await fetch(`${API_URL}/api/balance/${currentUser.phone}`);
@@ -67,11 +80,10 @@ async function fetchBalance() {
         if(data.success) {
             document.getElementById('walletBalance').innerText = "₦" + data.balance.toLocaleString();
         } else {
-            // If user doesn't exist on backend yet, show 0
             document.getElementById('walletBalance').innerText = "₦0";
         }
     } catch (err) {
-        console.log("Backend not reachable", err);
+        document.getElementById('walletBalance').innerText = "₦0";
     }
 }
 
@@ -88,14 +100,15 @@ async function fundWallet() {
         if(data.success) {
             document.getElementById('walletBalance').innerText = "₦" + data.balance.toLocaleString();
             saveHistory("Wallet Funding", `Deposit`, amt, "Credit");
-            alert(`✅ SUCCESS!\n\n₦${amt} added via API.\nNew Balance: ₦${data.balance}`);
+            alert(`✅ SUCCESS!\n\n₦${amt} added via Vercel.\nNew Balance: ₦${data.balance}`);
+        } else {
+            alert("Error from Vercel: " + data.message);
         }
     } catch (err) {
-        alert("Network error. Check your Vercel URL.");
+        alert("Network error. Vercel backend might be down or sleeping.");
     }
 }
 
-// --- BUYING LOGIC ---
 const COST_PRICES = {
     MTN: [ { label: "1.5GB - 1 Day (Daily)", cost: 250 }, { label: "3.5GB - 2 Days", cost: 850 }, { label: "1.5GB - 7 Days (Weekly)", cost: 650 }, { label: "1GB - 30 Days (Monthly)", cost: 245 }, { label: "2GB - 30 Days (Monthly)", cost: 490 }, { label: "5GB - 30 Days (Monthly)", cost: 1450 } ],
     GLO: [ { label: "1.5GB - 1 Day (Daily)", cost: 200 }, { label: "1GB - 30 Days (Monthly)", cost: 240 } ],
@@ -163,16 +176,13 @@ async function buyData() {
             alert(`❌ FAILED: ${data.message}`);
         }
     } catch (err) {
-        alert("Network error checking backend.");
+        alert("Network error. Could not reach Vercel.");
     }
 }
 
-// Note: We haven't made Vercel endpoints for Airtime/Bills yet. 
-// For now, let's keep them local so the buttons don't break.
 function buyAirtime() { alert("Airtime API coming soon!"); }
 function buyBill() { alert("Bill API coming soon!"); }
 
-// --- HISTORY ---
 function saveHistory(title, desc, amount, type) {
     let history = JSON.parse(localStorage.getItem('ayHistory_' + currentUser.phone)) || [];
     history.unshift({ title, desc, amount, type, date: new Date().toLocaleString() });
@@ -203,5 +213,5 @@ function loadHistory() {
     });
 }
 
-// Start
+// Start the app
 initApp();
