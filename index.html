@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ay Easy Buy App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active-screen">
+    <div class="login-box">
+        <h1>🛒 Ay Easy Buy</h1>
+        <p>Login or create an account to start</p>
+        <input id="loginName" type="text" placeholder="Enter your Full Name">
+        <input id="loginPhone" type="tel" placeholder="Enter your Phone Number" maxlength="11">
+        <button class="btn" onclick="loginUser()">CONTINUE</button>
+    </div>
+</div>
+
+<!-- MAIN APP SCREEN -->
+<div id="mainApp" class="screen hidden">
+    <header>
+        <h1>🛒 Ay Easy Buy</h1>
+        <p id="greeting">Welcome!</p>
+    </header>
+
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view active-view">
+        <div class="container">
+            <div class="wallet-card">
+                <h2>Your Wallet Balance</h2>
+                <strong id="walletBalance">₦0.00</strong>
+                <button class="btn btn-fund" onclick="fundWallet()">➕ Fund Wallet (Test)</button>
+            </div>
+
+            <div class="tabs" role="tablist">
+                <button class="tab active" type="button" onclick="showTab('data', this)">📱 DATA</button>
+                <button class="tab" type="button" onclick="showTab('airtime', this)">📞 AIRTIME</button>
+                <button class="tab" type="button" onclick="showTab('bills', this)">💡 BILLS</button>
+            </div>
+
+            <!-- DATA TAB -->
+            <div id="tab-data">
+                <div class="card">
+                    <h2>Choose Network</h2>
+                    <div class="grid" id="networkGrid"></div>
+                    <label>Choose Plan</label>
+                    <select id="dataPlan" onchange="updateTotal()"></select>
+                    <label>Phone Number</label>
+                    <input id="dataPhone" placeholder="e.g 08031234567" type="tel" maxlength="14">
+                    <div class="total" id="totalBox">Total: ₦0</div>
+                    <button class="btn" onclick="buyData()">✅ BUY NOW</button>
+                </div>
+            </div>
+
+            <!-- AIRTIME TAB -->
+            <div id="tab-airtime" class="hidden">
+                <div class="card">
+                    <h2>Buy Airtime</h2>
+                    <label>Network</label>
+                    <select id="airNetwork">
+                        <option>MTN</option><option>GLO</option><option>AIRTEL</option><option>9MOBILE</option>
+                    </select>
+                    <label>Amount (₦)</label>
+                    <input id="airAmount" type="number" placeholder="Min ₦50">
+                    <label>Phone Number</label>
+                    <input id="airPhone" placeholder="0803..." type="tel" maxlength="14">
+                    <button class="btn btn2" onclick="buyAirtime()">BUY AIRTIME</button>
+                </div>
+            </div>
+
+            <!-- BILLS TAB -->
+            <div id="tab-bills" class="hidden">
+                <div class="card">
+                    <h2>Pay Bills</h2>
+                    <label>Bill Type</label>
+                    <select id="billType">
+                        <option>DSTV Subscription</option>
+                        <option>GOTV Subscription</option>
+                        <option>Startimes Subscription</option>
+                        <option>Ikeja Electric (IKEDC)</option>
+                        <option>Eko Electric (EKEDC)</option>
+                        <option>Abuja Electric (AEDC)</option>
+                    </select>
+                    <label>Smart Card / Meter Number</label>
+                    <input id="billNumber" placeholder="Enter Number" type="tel" maxlength="15">
+                    <label>Amount (₦)</label>
+                    <input id="billAmount" type="number" placeholder="e.g 5000">
+                    <button class="btn btn2" onclick="buyBill()">PAY BILL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORY VIEW -->
+    <div id="view-history" class="view hidden">
+        <div class="container">
+            <h2>Transaction History</h2>
+            <div id="historyList" style="margin-top: 15px;">
+                <!-- History items will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div id="view-profile" class="view hidden">
+        <div class="container">
+            <h2>My Profile</h2>
+            <div class="card" style="margin-top: 15px;">
+                <p><b>Name:</b> <span id="profileName"></span></p>
+                <p style="margin-top: 10px;"><b>Phone:</b> <span id="profilePhone"></span></p>
+                <button class="btn" style="background: #c0392b; margin-top: 20px;" onclick="logoutUser()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" onclick="switchView('home', this)">🏠<br>Home</button>
+        <button class="nav-btn" onclick="switchView('history', this)">🧾<br>History</button>
+        <button class="nav-btn" onclick="switchView('profile', this)">👤<br>Profile</button>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

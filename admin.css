@@ -1,0 +1,37 @@
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #f4f6f8; color: #222; }
+.hidden { display: none !important; }
+
+/* LOGIN */
+.login-screen { display: flex; justify-content: center; align-items: center; height: 100vh; background: #222; padding: 20px; }
+.login-box { background: #fff; padding: 30px 20px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; }
+.login-box h1 { margin-bottom: 10px; color: #00a651; }
+.login-box p { margin-bottom: 20px; color: #666; font-size: 14px; }
+.login-box input { width: 100%; padding: 14px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; }
+
+/* DASHBOARD */
+header { background: #222; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+header h1 { font-size: 18px; }
+.logout-btn { background: #c0392b; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; }
+
+.container { max-width: 800px; margin: auto; padding: 20px; }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-card { background: #fff; padding: 15px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-top: 4px solid #00a651; }
+.stat-card h3 { font-size: 12px; color: #666; text-transform: uppercase; }
+.stat-card p { font-size: 20px; font-weight: bold; margin-top: 5px; color: #222; }
+
+/* CARDS & INPUTS */
+.card { background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+.card h2 { font-size: 16px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
+
+/* BUTTONS */
+.btn { background: #00a651; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; }
+.btn-warning { background: #e67e22; }
+
+/* TABLE */
+.log-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.log-table th, .log-table td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+.log-table th { background: #f9f9f9; font-weight: bold; }

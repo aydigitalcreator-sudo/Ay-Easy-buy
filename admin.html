@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ay Easy Buy - Admin Panel</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- ADMIN LOGIN SCREEN -->
+<div id="adminLogin" class="login-screen">
+    <div class="login-box">
+        <h1>🔐 Admin Login</h1>
+        <p>Authorized Personnel Only</p>
+        <input type="text" id="adminUser" placeholder="Admin Username">
+        <input type="password" id="adminPass" placeholder="Password">
+        <button class="btn" onclick="loginAdmin()">LOGIN</button>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="hidden">
+    <header>
+        <h1>📊 Ay Easy Buy Admin</h1>
+        <button class="logout-btn" onclick="logoutAdmin()">Logout</button>
+    </header>
+
+    <div class="container">
+        
+        <!-- STATS OVERVIEW -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <p id="statUsers">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Sales</h3>
+                <p id="statSales">₦0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Profit</h3>
+                <p id="statProfit">₦0</p>
+            </div>
+        </div>
+
+        <!-- USER SEARCH -->
+        <div class="card">
+            <h2>Search User</h2>
+            <input type="text" id="searchPhone" placeholder="Enter phone number...">
+            <button class="btn" onclick="searchUser()">Search</button>
+            <div id="userResult" class="hidden" style="margin-top:15px; background:#f9f9f9; padding:15px; border-radius:10px;">
+                <p><b>Name:</b> <span id="resName"></span></p>
+                <p><b>Phone:</b> <span id="resPhone"></span></p>
+                <p><b>Wallet:</b> ₦<span id="resWallet"></span></p>
+                <button class="btn btn-warning" style="margin-top:10px;" onclick="alert('Backend required to credit user.')">Manually Credit Wallet</button>
+            </div>
+        </div>
+
+        <!-- TRANSACTION LOGS -->
+        <div class="card">
+            <h2>Recent Transactions</h2>
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Item</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="logBody">
+                    <tr><td colspan="4" style="text-align:center;">Waiting for backend...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // This is a FAKE login for the demo. 
+    // When we build the backend, it will verify real passwords.
+    function loginAdmin() {
+        let user = document.getElementById('adminUser').value;
+        let pass = document.getElementById('adminPass').value;
+        
+        if(user === "admin" && pass === "admin123") {
+            document.getElementById('adminLogin').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            loadFakeStats();
+        } else {
+            alert("❌ Incorrect Username or Password!\n\nUse: admin / admin123");
+        }
+    }
+
+    function logoutAdmin() {
+        location.reload();
+    }
+
+    function loadFakeStats() {
+        // In the real app, this will fetch real numbers from the database
+        document.getElementById('statUsers').innerText = "1";
+        document.getElementById('statSales').innerText = "₦3,500";
+        document.getElementById('statProfit').innerText = "₦450";
+        
+        // Load the user we created in the main app (if they used the same browser)
+        let user = JSON.parse(localStorage.getItem('ayUser'));
+        if(user) {
+            document.getElementById('resName').innerText = user.name;
+            document.getElementById('resPhone').innerText = user.phone;
+            
+            // Since Admin and App are on the same phone for testing, we can read the wallet!
+            let wallet = localStorage.getItem('ayWallet_' + user.phone) || 0;
+            document.getElementById('resWallet').innerText = wallet;
+        }
+    }
+
+    function searchUser() {
+        let phone = document.getElementById('searchPhone').value;
+        if(!phone) return;
+        
+        document.getElementById('userResult').classList.remove('hidden');
+        document.getElementById('resName').innerText = "Search Result (Backend needed)";
+        document.getElementById('resPhone').innerText = phone;
+        document.getElementById('resWallet').innerText = "0";
+    }
+</script>
+</body>
+</html>
