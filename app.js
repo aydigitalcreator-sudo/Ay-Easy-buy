@@ -1,5 +1,5 @@
 // 👇 PASTE YOUR VERCEL URL HERE (No trailing slash at the end)
-const API_URL = "https://your-project-name.vercel.app"; 
+const API_URL = " ay-easy-buy.vercel.app
 
 let currentNetwork = "MTN";
 let currentUser = JSON.parse(localStorage.getItem('ayUser')) || null;
