@@ -1,3 +1,6 @@
+// 👇 PASTE YOUR VERCEL URL HERE (No trailing slash at the end)
+const API_URL = "https://your-project-name.vercel.app"; 
+
 let currentNetwork = "MTN";
 let currentUser = JSON.parse(localStorage.getItem('ayUser')) || null;
 
@@ -9,7 +12,7 @@ function initApp() {
         document.getElementById('greeting').innerText = `Welcome, ${currentUser.name}`;
         document.getElementById('profileName').innerText = currentUser.name;
         document.getElementById('profilePhone').innerText = currentUser.phone;
-        updateWalletUI();
+        fetchBalance(); // Get real balance from Vercel
     } else {
         document.getElementById('loginScreen').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('hidden');
@@ -25,13 +28,6 @@ function loginUser() {
     
     currentUser = { name: name, phone: phone };
     localStorage.setItem('ayUser', JSON.stringify(currentUser));
-    
-    // Set initial wallet to 0 if new user
-    if(!localStorage.getItem('ayWallet_' + phone)) {
-        localStorage.setItem('ayWallet_' + phone, 0);
-        localStorage.setItem('ayHistory_' + phone, JSON.stringify([]));
-    }
-    
     initApp();
 }
 
@@ -42,6 +38,17 @@ function logoutUser() {
 }
 
 // --- NAVIGATION ---
+function showTab(id, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    ['data', 'airtime', 'bills'].forEach(x => {
+        let el = document.getElementById('tab-' + x);
+        if(el) el.classList.add('hidden');
+    });
+    let target = document.getElementById('tab-' + id);
+    if(target) target.classList.remove('hidden');
+}
+
 function switchView(viewId, btn) {
     document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
     document.getElementById('view-' + viewId).classList.remove('hidden');
@@ -52,46 +59,40 @@ function switchView(viewId, btn) {
     if(viewId === 'history') loadHistory();
 }
 
-// --- WALLET & HISTORY ---
-function getWallet() { return parseFloat(localStorage.getItem('ayWallet_' + currentUser.phone)) || 0; }
-function setWallet(amount) { localStorage.setItem('ayWallet_' + currentUser.phone, amount); updateWalletUI(); }
-function updateWalletUI() { document.getElementById('walletBalance').innerText = "₦" + getWallet().toLocaleString(); }
+// --- REAL API CONNECTION ---
+async function fetchBalance() {
+    try {
+        let res = await fetch(`${API_URL}/api/balance/${currentUser.phone}`);
+        let data = await res.json();
+        if(data.success) {
+            document.getElementById('walletBalance').innerText = "₦" + data.balance.toLocaleString();
+        } else {
+            // If user doesn't exist on backend yet, show 0
+            document.getElementById('walletBalance').innerText = "₦0";
+        }
+    } catch (err) {
+        console.log("Backend not reachable", err);
+    }
+}
 
-function fundWallet() {
+async function fundWallet() {
     let amt = 2000;
-    setWallet(getWallet() + amt);
-    saveHistory("Wallet Funding", `Test Deposit`, amt, "Credit");
-    alert(`✅ Test Successful: ₦${amt.toLocaleString()} added to your wallet!`);
-}
-
-function saveHistory(title, desc, amount, type) {
-    let history = JSON.parse(localStorage.getItem('ayHistory_' + currentUser.phone)) || [];
-    history.unshift({ title, desc, amount, type, date: new Date().toLocaleString() });
-    localStorage.setItem('ayHistory_' + currentUser.phone, JSON.stringify(history));
-}
-
-function loadHistory() {
-    let history = JSON.parse(localStorage.getItem('ayHistory_' + currentUser.phone)) || [];
-    let list = document.getElementById('historyList');
-    list.innerHTML = "";
-    if(history.length === 0) { list.innerHTML = "<p style='text-align:center;color:#666'>No transactions yet.</p>"; return; }
-    
-    history.forEach(h => {
-        let div = document.createElement('div');
-        div.className = "history-item";
-        let isCredit = h.type === "Credit";
-        div.innerHTML = `
-            <div class="history-details">
-                <h4>${h.title}</h4>
-                <p>${h.desc}</p>
-                <p style="font-size:10px;color:#aaa;margin-top:5px;">${h.date}</p>
-            </div>
-            <div class="history-amount" style="color:${isCredit ? '#00a651' : '#c0392b'}">
-                ${isCredit ? '+' : '-'}₦${h.amount.toLocaleString()}
-            </div>
-        `;
-        list.appendChild(div);
-    });
+    try {
+        let res = await fetch(`${API_URL}/api/fund`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: currentUser.phone, amount: amt })
+        });
+        let data = await res.json();
+        
+        if(data.success) {
+            document.getElementById('walletBalance').innerText = "₦" + data.balance.toLocaleString();
+            saveHistory("Wallet Funding", `Deposit`, amt, "Credit");
+            alert(`✅ SUCCESS!\n\n₦${amt} added via API.\nNew Balance: ₦${data.balance}`);
+        }
+    } catch (err) {
+        alert("Network error. Check your Vercel URL.");
+    }
 }
 
 // --- BUYING LOGIC ---
@@ -140,63 +141,66 @@ function updateTotal() {
     if(list && list[idx]) document.getElementById('totalBox').innerText = "Total: ₦" + list[idx].price.toLocaleString();
 }
 
-function buyData() {
+async function buyData() {
     let phone = document.getElementById('dataPhone').value;
     let plan = PLANS[currentNetwork][document.getElementById('dataPlan').value];
     if(phone.length < 11) { alert("❌ Enter valid phone number"); return; }
     
-    if (getWallet() >= plan.price) {
-        setWallet(getWallet() - plan.price);
-        saveHistory(`Bought ${currentNetwork} Data`, `${plan.label} to ${phone}`, plan.price, "Debit");
-        alert(`✅ SUCCESS!\n\n${plan.label} sent to ${phone}.`);
-        document.getElementById('dataPhone').value = ""; 
-    } else {
-        alert(`❌ INSUFFICIENT BALANCE!\nYou need ₦${plan.price} but you have ₦${getWallet()}.`);
+    try {
+        let res = await fetch(`${API_URL}/api/buy`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: currentUser.phone, network: currentNetwork, plan: plan.label, price: plan.price })
+        });
+        let data = await res.json();
+        
+        if(data.success) {
+            document.getElementById('walletBalance').innerText = "₦" + data.newBalance.toLocaleString();
+            saveHistory(`Bought ${currentNetwork} Data`, `${plan.label} to ${phone}`, plan.price, "Debit");
+            alert(`✅ SUCCESS!\n\n${plan.label} sent to ${phone}.\nNew Balance: ₦${data.newBalance}`);
+            document.getElementById('dataPhone').value = ""; 
+        } else {
+            alert(`❌ FAILED: ${data.message}`);
+        }
+    } catch (err) {
+        alert("Network error checking backend.");
     }
 }
 
-function buyAirtime() {
-    let phone = document.getElementById('airPhone').value;
-    let amt = parseFloat(document.getElementById('airAmount').value);
-    let net = document.getElementById('airNetwork').value;
-    if(phone.length < 11 || !amt || amt < 50) { alert("❌ Enter valid phone number and amount (Min ₦50)"); return; }
+// Note: We haven't made Vercel endpoints for Airtime/Bills yet. 
+// For now, let's keep them local so the buttons don't break.
+function buyAirtime() { alert("Airtime API coming soon!"); }
+function buyBill() { alert("Bill API coming soon!"); }
+
+// --- HISTORY ---
+function saveHistory(title, desc, amount, type) {
+    let history = JSON.parse(localStorage.getItem('ayHistory_' + currentUser.phone)) || [];
+    history.unshift({ title, desc, amount, type, date: new Date().toLocaleString() });
+    localStorage.setItem('ayHistory_' + currentUser.phone, JSON.stringify(history));
+}
+
+function loadHistory() {
+    let history = JSON.parse(localStorage.getItem('ayHistory_' + currentUser.phone)) || [];
+    let list = document.getElementById('historyList');
+    list.innerHTML = "";
+    if(history.length === 0) { list.innerHTML = "<p style='text-align:center;color:#666'>No transactions yet.</p>"; return; }
     
-    if (getWallet() >= amt) {
-        setWallet(getWallet() - amt);
-        saveHistory(`Bought ${net} Airtime`, `₦${amt} to ${phone}`, amt, "Debit");
-        alert(`✅ SUCCESS!\n\n₦${amt} Airtime sent to ${phone}.`);
-        document.getElementById('airPhone').value = ""; document.getElementById('airAmount').value = "";
-    } else {
-        alert(`❌ INSUFFICIENT BALANCE!`);
-    }
-}
-
-function buyBill() {
-    let type = document.getElementById('billType').value;
-    let num = document.getElementById('billNumber').value;
-    let amt = parseFloat(document.getElementById('billAmount').value);
-    if(!num || !amt || amt < 100) { alert("❌ Enter valid number and amount."); return; }
-
-    if (getWallet() >= amt) {
-        setWallet(getWallet() - amt);
-        saveHistory(`Paid ${type}`, `Account: ${num}`, amt, "Debit");
-        alert(`✅ SUCCESS!\n\n${type} paid for ${num}.`);
-        document.getElementById('billNumber').value = ""; document.getElementById('billAmount').value = "";
-    } else {
-        alert(`❌ INSUFFICIENT BALANCE!`);
-    }
-}
-
-
-function showTab(id, btn) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    ['data', 'airtime', 'bills'].forEach(x => {
-        let el = document.getElementById('tab-' + x);
-        if(el) el.classList.add('hidden');
+    history.forEach(h => {
+        let div = document.createElement("div");
+        div.className = "history-item";
+        let isCredit = h.type === "Credit";
+        div.innerHTML = `
+            <div class="history-details">
+                <h4>${h.title}</h4>
+                <p>${h.desc}</p>
+                <p style="font-size:10px;color:#aaa;margin-top:5px;">${h.date}</p>
+            </div>
+            <div class="history-amount" style="color:${isCredit ? '#00a651' : '#c0392b'}">
+                ${isCredit ? '+' : '-'}₦${h.amount.toLocaleString()}
+            </div>
+        `;
+        list.appendChild(div);
     });
-    let target = document.getElementById('tab-' + id);
-    if(target) target.classList.remove('hidden');
 }
 
 // Start
