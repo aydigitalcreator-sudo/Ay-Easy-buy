@@ -75,7 +75,7 @@ function switchView(viewId, btn) {
 
 async function fetchBalance() {
     try {
-        let res = await fetch(`${API_URL}/api/balance/${currentUser.phone}`);
+        let res = await fetch(`${API_URL}/api/balance?phone=${currentUser.phone}`);
         let data = await res.json();
         if(data.success) {
             document.getElementById('walletBalance').innerText = "₦" + data.balance.toLocaleString();
