@@ -7,8 +7,9 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ message: 'Method Not Allowed' });
 
     const { phone, price } = req.body;
-    const supabaseUrl = 'https://afywjljfumigymgwmyjp.supabase.co';
-    const supabaseKey = 'sb_publishable_-rBr4_pfPymgi8_UOEHJiA_xGoMbAb8';
+    
+    const supabaseUrl = 'https://ikueozugizbkvekkbyso.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrdWVvenVnaXpia3Zla2tieXNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEzNjI2MDgsImV4cCI6MjEwNjkzODYwOH0.SOCJGdaWhDJRE5mX0YfkBgiR5y29dg4RPI1N-U9Uw-g';
 
     const headers = {
         'apikey': supabaseKey,
