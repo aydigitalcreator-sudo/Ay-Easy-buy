@@ -1,21 +1,9 @@
-// 👇 ERROR CATCHER: This will alert us if the code breaks
-window.onerror = function(msg, url, line) {
-    alert("⚠️ CODE ERROR: " + msg + "\nLine: " + line);
-    return false;
-};
-
-// 👇 YOUR EXACT URL
-const API_URL = "https://ay-easy-buy.vercel.app"; 
+// 👇 YOUR EXACT URL (Leave empty since it's on the same domain)
+const API_URL = ""; 
 
 let currentNetwork = "MTN";
-
-// Safely load user (prevents crashes if saved data is corrupted)
 let currentUser = null;
-try {
-    currentUser = JSON.parse(localStorage.getItem('ayUser'));
-} catch (e) {
-    localStorage.removeItem('ayUser');
-}
+try { currentUser = JSON.parse(localStorage.getItem('ayUser')); } catch (e) { localStorage.removeItem('ayUser'); }
 
 function initApp() {
     if (currentUser) {
@@ -36,16 +24,10 @@ function initApp() {
 function loginUser() {
     let name = document.getElementById('loginName').value;
     let phone = document.getElementById('loginPhone').value;
-    
-    if(name.length < 2 || phone.length < 11) { 
-        alert("❌ Please enter a valid name and 11-digit phone number"); 
-        return; 
-    }
-    
+    if(name.length < 2 || phone.length < 11) { alert("❌ Enter valid name and 11-digit number"); return; }
     currentUser = { name: name, phone: phone };
     localStorage.setItem('ayUser', JSON.stringify(currentUser));
-    
-    initApp(); // Switch to the app screen
+    initApp();
 }
 
 function logoutUser() {
@@ -81,6 +63,7 @@ async function fetchBalance() {
             document.getElementById('walletBalance').innerText = "₦" + data.balance.toLocaleString();
         } else {
             document.getElementById('walletBalance').innerText = "₦0";
+            console.log("Balance Error:", data);
         }
     } catch (err) {
         document.getElementById('walletBalance').innerText = "₦0";
@@ -96,13 +79,13 @@ async function fundWallet() {
             body: JSON.stringify({ phone: currentUser.phone, amount: amt })
         });
         let data = await res.json();
-        
         if(data.success) {
             document.getElementById('walletBalance').innerText = "₦" + data.balance.toLocaleString();
             saveHistory("Wallet Funding", `Deposit`, amt, "Credit");
             alert(`✅ SUCCESS!\n\n₦${amt} added via Vercel.\nNew Balance: ₦${data.balance}`);
         } else {
-            alert("Error from Vercel: " + data.message);
+            // THIS IS THE LINE WE CHANGED TO SHOW THE REAL ERROR 👇
+            alert("Error: " + data.message + "\nDetails: " + JSON.stringify(data.details));
         }
     } catch (err) {
         alert("Network error. Vercel backend might be down or sleeping.");
@@ -173,7 +156,8 @@ async function buyData() {
             alert(`✅ SUCCESS!\n\n${plan.label} sent to ${phone}.\nNew Balance: ₦${data.newBalance}`);
             document.getElementById('dataPhone').value = ""; 
         } else {
-            alert(`❌ FAILED: ${data.message}`);
+            // THIS IS THE LINE WE CHANGED TO SHOW THE REAL ERROR 👇
+            alert(`❌ FAILED: ${data.message}\nDetails: ${JSON.stringify(data.details)}`);
         }
     } catch (err) {
         alert("Network error. Could not reach Vercel.");
