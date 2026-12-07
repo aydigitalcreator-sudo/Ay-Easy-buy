@@ -3,127 +3,158 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ay Easy Buy App</title>
+    <title>Ay Easy Buy</title>
+    <!-- Link to your existing style.css -->
     <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* Basic styling if your style.css doesn't have these */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f3f4f6;
+            padding-bottom: 70px; /* Space for bottom nav */
+        }
+        .header {
+            background-color: #064e3b;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .header h1 { margin: 0; font-size: 24px; }
+        .header p { margin: 5px 0 0; font-size: 14px; color: #a7f3d0; }
+        
+        .wallet-card {
+            background-color: #111827;
+            color: white;
+            margin: 20px;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        .wallet-card h2 { font-size: 12px; letter-spacing: 2px; color: #9ca3af; margin: 0; }
+        .wallet-card h1 { font-size: 36px; color: #10b981; margin: 10px 0 0; }
+
+        .form-container {
+            background: white;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 14px; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .buy-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #047857;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .buy-btn:disabled { background-color: #9ca3af; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #e5e7eb;
+        }
+        .nav-item {
+            text-align: center;
+            color: #6b7280;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .nav-item.active { color: #047857; font-weight: bold; }
+        .nav-item .icon { font-size: 20px; display: block; margin-bottom: 2px; }
+    </style>
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
-<div id="loginScreen" class="screen active-screen">
-    <div class="login-box">
+    <!-- HEADER -->
+    <div class="header">
         <h1>🛒 Ay Easy Buy</h1>
-        <p>Login or create an account to start</p>
-        <input id="loginName" type="text" placeholder="Enter your Full Name">
-        <input id="loginPhone" type="tel" placeholder="Enter your Phone Number" maxlength="11">
-        <button class="btn" onclick="loginUser()">CONTINUE</button>
-    </div>
-</div>
-
-<!-- MAIN APP SCREEN -->
-<div id="mainApp" class="screen hidden">
-    <header>
-        <h1>🛒 Ay Easy Buy</h1>
-        <p id="greeting">Welcome!</p>
-    </header>
-
-    <!-- HOME VIEW -->
-    <div id="view-home" class="view active-view">
-        <div class="container">
-            <div class="wallet-card">
-                <h2>Your Wallet Balance</h2>
-                <strong id="walletBalance">₦0.00</strong>
-                <button class="btn btn-fund" onclick="fundWallet()">➕ Fund Wallet (Test)</button>
-            </div>
-
-            <div class="tabs" role="tablist">
-                <button class="tab active" type="button" onclick="showTab('data', this)">📱 DATA</button>
-                <button class="tab" type="button" onclick="showTab('airtime', this)">📞 AIRTIME</button>
-                <button class="tab" type="button" onclick="showTab('bills', this)">💡 BILLS</button>
-            </div>
-
-            <!-- DATA TAB -->
-            <div id="tab-data">
-                <div class="card">
-                    <h2>Choose Network</h2>
-                    <div class="grid" id="networkGrid"></div>
-                    <label>Choose Plan</label>
-                    <select id="dataPlan" onchange="updateTotal()"></select>
-                    <label>Phone Number</label>
-                    <input id="dataPhone" placeholder="e.g 08031234567" type="tel" maxlength="14">
-                    <div class="total" id="totalBox">Total: ₦0</div>
-                    <button class="btn" onclick="buyData()">✅ BUY NOW</button>
-                </div>
-            </div>
-
-            <!-- AIRTIME TAB -->
-            <div id="tab-airtime" class="hidden">
-                <div class="card">
-                    <h2>Buy Airtime</h2>
-                    <label>Network</label>
-                    <select id="airNetwork">
-                        <option>MTN</option><option>GLO</option><option>AIRTEL</option><option>9MOBILE</option>
-                    </select>
-                    <label>Amount (₦)</label>
-                    <input id="airAmount" type="number" placeholder="Min ₦50">
-                    <label>Phone Number</label>
-                    <input id="airPhone" placeholder="0803..." type="tel" maxlength="14">
-                    <button class="btn btn2" onclick="buyAirtime()">BUY AIRTIME</button>
-                </div>
-            </div>
-
-            <!-- BILLS TAB -->
-            <div id="tab-bills" class="hidden">
-                <div class="card">
-                    <h2>Pay Bills</h2>
-                    <label>Bill Type</label>
-                    <select id="billType">
-                        <option>DSTV Subscription</option>
-                        <option>GOTV Subscription</option>
-                        <option>Startimes Subscription</option>
-                        <option>Ikeja Electric (IKEDC)</option>
-                        <option>Eko Electric (EKEDC)</option>
-                        <option>Abuja Electric (AEDC)</option>
-                    </select>
-                    <label>Smart Card / Meter Number</label>
-                    <input id="billNumber" placeholder="Enter Number" type="tel" maxlength="15">
-                    <label>Amount (₦)</label>
-                    <input id="billAmount" type="number" placeholder="e.g 5000">
-                    <button class="btn btn2" onclick="buyBill()">PAY BILL</button>
-                </div>
-            </div>
-        </div>
+        <p>Welcome, cccc</p>
     </div>
 
-    <!-- HISTORY VIEW -->
-    <div id="view-history" class="view hidden">
-        <div class="container">
-            <h2>Transaction History</h2>
-            <div id="historyList" style="margin-top: 15px;">
-                <!-- History items will appear here -->
-            </div>
-        </div>
+    <!-- WALLET BALANCE -->
+    <div class="wallet-card">
+        <h2>YOUR WALLET BALANCE</h2>
+        <!-- Your JS should update this ID -->
+        <h1 id="walletBalance">₦1650</h1> 
     </div>
 
-    <!-- PROFILE VIEW -->
-    <div id="view-profile" class="view hidden">
-        <div class="container">
-            <h2>My Profile</h2>
-            <div class="card" style="margin-top: 15px;">
-                <p><b>Name:</b> <span id="profileName"></span></p>
-                <p style="margin-top: 10px;"><b>Phone:</b> <span id="profilePhone"></span></p>
-                <button class="btn" style="background: #c0392b; margin-top: 20px;" onclick="logoutUser()">Logout</button>
+    <!-- MAIN FORM -->
+    <div class="form-container">
+        <!-- IMPORTANT: The ID here must match what app.js is looking for -->
+        <form id="buyForm">
+            
+            <div class="form-group">
+                <label>Choose Network</label>
+                <select id="networkSelect">
+                    <option value="AIRTEL">AIRTEL</option>
+                    <option value="9MOBILE">9MOBILE</option>
+                    <option value="MTN">MTN</option>
+                    <option value="GLO">GLO</option>
+                </select>
             </div>
-        </div>
+
+            <div class="form-group">
+                <label>Choose Plan</label>
+                <select id="planSelect">
+                    <option value="1.5GB - 1 Day (Daily) - ₦350">1.5GB - 1 Day (Daily) - ₦350</option>
+                    <option value="3GB - 2 Days - ₦600">3GB - 2 Days - ₦600</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <!-- IMPORTANT: ID="phoneNumber" is what your JS needs -->
+                <input 
+                    type="tel" 
+                    id="phoneNumber" 
+                    placeholder="e.g. 08012345678" 
+                    maxlength="11" 
+                    required>
+            </div>
+
+            <button type="submit" class="buy-btn" id="buyBtn">✅ BUY NOW</button>
+        </form>
     </div>
 
     <!-- BOTTOM NAVIGATION -->
     <div class="bottom-nav">
-        <button class="nav-btn active" onclick="switchView('home', this)">🏠<br>Home</button>
-        <button class="nav-btn" onclick="switchView('history', this)">🧾<br>History</button>
-        <button class="nav-btn" onclick="switchView('profile', this)">👤<br>Profile</button>
+        <div class="nav-item active" onclick="window.location.href='index.html'">
+            <span class="icon">🏠</span>
+            Home
+        </div>
+        <div class="nav-item" onclick="window.location.href='history.html'">
+            <span class="icon">📄</span>
+            History
+        </div>
+        <div class="nav-item" onclick="window.location.href='profile.html'">
+            <span class="icon">👤</span>
+            Profile
+        </div>
     </div>
-</div>
 
-<script src="app.js"></script>
+    <!-- Link to your existing app.js -->
+    <script src="app.js"></script>
 </body>
 </html>
