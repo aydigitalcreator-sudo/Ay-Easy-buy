@@ -6,8 +6,13 @@ export default async function handler(req, res) {
     if (req.method === 'OPTIONS') return res.status(200).end();
 
     const { phone } = req.query; 
-    const supabaseUrl = 'https://afywjljfumigymgwmyjp.supabase.co';
-    const supabaseKey = 'sb_publishable_-rBr4_pfPymgi8_UOEHJiA_xGoMbAb8';
+    
+    const supabaseUrl = 'https://ikueozugizbkvekkbyso.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrdWVvenVnaXpia3Zla2tieXNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEzNjI2MDgsImV4cCI6MjEwNjkzODYwOH0.SOCJGdaWhDJRE5mX0YfkBgiR5y29dg4RPI1N-U9Uw-g';
+
+    if (!phone) {
+        return res.status(400).json({ success: false, message: "Phone number is required" });
+    }
 
     const headers = {
         'apikey': supabaseKey,
