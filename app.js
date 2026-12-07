@@ -1,3 +1,15 @@
+// Add this at the top of app.js
+document.addEventListener("DOMContentLoaded", function() {
+    const phoneInput = document.getElementById('phoneNumber');
+    
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            // This strips out anything that isn't a number
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    }
+});
+
 // 👇 YOUR EXACT URL (Leave empty since it's on the same domain)
 const API_URL = ""; 
 
